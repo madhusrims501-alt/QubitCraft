@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QubitCraft</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<aside>
+  <h1>QubitCraft</h1><p class="sub">Quantum circuit compiler and hardware mapper</p>
+  <label>Source language<select id="lang"><option value="qubit">QubitCraft (quantum)</option><option value="c">C Program</option></select></label>
+  <label>Example program<select id="example"></select></label>
+  <div class="qonly" id="qopts">
+  <label>Hardware topology<select id="topology"><option value="linear">Linear chain</option><option value="ring">Ring</option></select></label>
+  <label>Physical qubits<input id="nphys" type="number" min="1" max="20" value="5"></label>
+  </div>
+  <button id="compile">Compile</button>
+  <button id="clear" class="secondary" type="button">Clear</button>
+  <div class="qonly" id="qgen"><fieldset class="gen"><legend>Code generation</legend>
+    <label>Generate from<select id="stage">
+      <option value="original">Original program</option>
+      <option value="optimized">Optimized circuit</option>
+      <option value="mapped">Hardware-mapped (uses topology above)</option></select></label>
+    <label>Default shots<input id="shots" type="number" min="1" max="1000000" value="1024"></label>
+    <label>Default seed<input id="seed" type="number" min="0" max="4294967295" value="42"></label>
+    <div class="generate-toolbar" role="group" aria-label="Code generation tools"><button id="generate" type="button">Generate All Languages</button><button id="ctok-go" type="button" class="secondary">Generate Tokens</button></div>
+  </fieldset></div>
+  <p id="health" class="pill">Checking backend…</p>
+  <details open><summary>Language reference</summary><pre class="ref" id="ref">qubit q0      declare a qubit
+H|X|Y|Z q0    single-qubit gate
+CX q0, q1     controlled-NOT
+MEASURE q0    measure to a classical bit
+# comment</pre></details>
+</aside>
+<main>
+  <section><h2 id="src-title">Source code</h2><textarea id="code" spellcheck="false" rows="9"></textarea></section>
+  <div id="error" class="error" hidden></div>
+  <section id="codegen" hidden>
+    <div class="cg-head"><h2>Generated code <small id="cg-meta"></small></h2>
+      <div class="seg" role="group" aria-label="Layout">
+        <button type="button" id="view-grid" class="on" aria-pressed="true">Side by side</button>
+        <button type="button" id="view-tabs" aria-pressed="false">Tabs</button></div></div>
+    <div id="cg-tabs" class="cg-tabs" role="tablist" hidden></div>
+    <div id="cg-panels" class="cg-panels"></div>
+    <div id="ctok" class="ctok">
+      <div class="cg-head"><h2>C PROGRAM TOKENIZER <small>tokenizes the C code shown above; the output stays separate</small></h2>
+        <div class="ctok-actions"><button type="button" id="ctok-clear" class="secondary">Clear Tokens</button></div></div>
+      <p id="ctok-msg" class="empty">Click Generate Tokens to list every token of the C program above.</p>
+      <div id="ctok-out" hidden>
+        <p id="ctok-total" class="ctok-total"></p><p id="ctok-types" class="tags"></p><div id="ctok-errors" class="error" hidden></div>
+        <div class="ctok-bar">
+          <input id="ctok-search" type="search" placeholder="Search tokens (value, type, line)" aria-label="Search tokens">
+          <select id="ctok-fmt" aria-label="Export format"><option value="csv">CSV</option><option value="txt">TXT</option></select>
+          <button type="button" id="ctok-copy" class="secondary">Copy table</button>
+          <button type="button" id="ctok-dl" class="secondary">Download</button></div>
+        <p id="ctok-count" class="pill"></p>
+        <div class="scroll"><table class="tok"><thead><tr><th>No.</th><th>Token</th><th>Token Type</th><th>Line</th><th>Column</th></tr></thead><tbody id="ctok-body"></tbody></table></div>
+      </div>
+    </div>
+    <details><summary>Limitations and semantics</summary><ul id="cg-limits"></ul></details>
+    <details><summary>Shared intermediate representation (IR)</summary><pre id="cg-ir" class="scroll"></pre></details>
+  </section>
+  <div id="results"><p class="empty">Write or pick a program, then choose Compile. Tokens, AST, optimization log, hardware mapping and circuits appear here.</p></div>
+</main>
+<script src="app.js"></script>
+<script src="codegen.js"></script><script src="ctokens.js"></script></body></html>
